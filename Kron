@@ -1,0 +1,149 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+-- GUI SETUP
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "KronHub_Custom_2026"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 450, 0, 350)
+mainFrame.Position = UDim2.new(0.5, -225, 0.5, -175)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+-- Rounded Corners
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = mainFrame
+
+-- Neon Border
+local border = Instance.new("UIStroke")
+border.Color = Color3.fromRGB(0, 170, 255)
+border.Thickness = 2
+border.Parent = mainFrame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Text = "KRON HUB: CUSTOM EDITION"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.Parent = mainFrame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.Parent = title
+
+-- Close Button
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 40, 0, 40)
+close.Position = UDim2.new(1, -40, 0, 0)
+close.Text = "X"
+close.TextColor3 = Color3.new(1, 0, 0)
+close.BackgroundTransparency = 1
+close.Parent = mainFrame
+close.MouseButton1Click:Connect(function() screenGui:Destroy() end)
+
+-- Scrolling Container
+local container = Instance.new("ScrollingFrame")
+container.Size = UDim2.new(1, -20, 1, -60)
+container.Position = UDim2.new(0, 10, 0, 50)
+container.BackgroundTransparency = 1
+container.CanvasSize = UDim2.new(0, 0, 2, 0) -- Allow scrolling
+container.ScrollBarThickness = 4
+container.Parent = mainFrame
+
+local layout = Instance.new("UIListLayout", container)
+layout.Padding = UDim.new(0, 8)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+-- BUTTON TEMPLATE FUNCTION
+local function createBtn(text, color, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 400, 0, 35)
+    btn.Text = text
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 14
+    btn.Parent = container
+    
+    local bCorner = Instance.new("UICorner")
+    bCorner.CornerRadius = UDim.new(0, 6)
+    bCorner.Parent = btn
+    
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- ##########################################
+-- FEATURES
+-- ##########################################
+
+-- 1. SPEED & MOVEMENT
+createBtn("Set Speed: Fast (50)", Color3.fromRGB(50, 50, 60), function()
+    player.Character.Humanoid.WalkSpeed = 50
+end)
+
+local flying = false
+createBtn("Toggle Fly (Client-Side)", Color3.fromRGB(50, 50, 60), function()
+    flying = not flying
+    local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+    if flying and hrp then
+        local bv = Instance.new("BodyVelocity", hrp)
+        bv.Name = "KronFly"
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        spawn(function()
+            while flying do
+                bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * 100
+                wait()
+            end
+            bv:Destroy()
+        end)
+    end
+end)
+
+-- 2. WOOD FEATURES
+createBtn("Clone/Dupe Local Wood (Visual)", Color3.fromRGB(0, 120, 0), function()
+    local woodFolder = workspace:FindFirstChild("PlayerWood") and workspace.PlayerWood:FindFirstChild(player.Name)
+    if woodFolder then
+        for _, wood in pairs(woodFolder:GetChildren()) do
+            local clone = wood:Clone()
+            clone.Parent = woodFolder
+            clone:MoveTo(wood.PrimaryPart.Position + Vector3.new(0, 10, 0))
+        end
+    end
+end)
+
+-- 3. TELEPORTS
+createBtn("Teleport: Wood R Us", Color3.fromRGB(0, 85, 255), function()
+    player.Character:MoveTo(Vector3.new(265, 13, 5))
+end)
+
+createBtn("Teleport: Land Store", Color3.fromRGB(0, 85, 255), function()
+    player.Character:MoveTo(Vector3.new(160, 13, 85))
+end)
+
+-- 4. FLING / MISC
+createBtn("Fling Nearby Items (Visual Force)", Color3.fromRGB(150, 0, 0), function()
+    for _, item in pairs(workspace:GetChildren()) do
+        if item:IsA("BasePart") and not item.Anchored then
+            item.Velocity = Vector3.new(0, 500, 0)
+        end
+    end
+end)
+
+createBtn("Infinite Jump", Color3.fromRGB(50, 50, 60), function()
+    game:GetService("UserInputService").JumpRequest:Connect(function()
+        player.Character.Humanoid:ChangeState("Jumping")
+    end)
+end)
+
+print("Custom Kron Hub v2026 Loaded")
